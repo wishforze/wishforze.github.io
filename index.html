@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#06080d">
+<title>Wish — Forge Your Discipline</title>
+<meta name="description" content="Wish：AI 训练计划、习惯打卡、数据看板与实时私教，一站式自律健身软件。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>💙</text></svg>">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#06080d; --surface:rgba(255,255,255,.045); --surface2:rgba(255,255,255,.075);
+  --border:rgba(255,255,255,.09); --text:#f2f6fc; --muted:#98a6bd;
+  --a1:#a7e6ff; --a2:#5aa9ff; --a3:#6b7cff;
+  --grad:linear-gradient(120deg,#a7e6ff,#5aa9ff 45%,#6b7cff);
+  --radius:22px;
+}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--text); overflow-x:hidden; line-height:1.65;
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","MiSans","Noto Sans SC","Segoe UI",Roboto,sans-serif;
+}
+body::before{content:"";position:fixed;inset:0;z-index:-2;background:
+  radial-gradient(900px 520px at 82% -10%,rgba(120,190,255,.16),transparent 60%),
+  radial-gradient(760px 520px at 8% 28%,rgba(90,120,255,.10),transparent 62%),
+  var(--bg)}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;
+  background-image:linear-gradient(rgba(255,255,255,.032) 1px,transparent 1px),linear-gradient(90deg,rgba(255,255,255,.032) 1px,transparent 1px);
+  background-size:56px 56px;
+  -webkit-mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000 25%,transparent 75%);
+  mask-image:radial-gradient(ellipse 90% 55% at 50% 0%,#000 25%,transparent 75%)}
+
+/* ---------- 导航 ---------- */
+.nav{position:fixed;top:0;left:0;right:0;z-index:50;display:flex;align-items:center;justify-content:space-between;
+  padding:16px clamp(16px,4vw,48px);transition:.3s}
+.nav.scrolled{background:rgba(8,12,20,.78);backdrop-filter:blur(16px);border-bottom:1px solid var(--border)}
+.logo{display:flex;gap:10px;align-items:center;font-weight:800;font-size:18px;letter-spacing:.02em}
+.logo .bolt{width:32px;height:32px;border-radius:10px;background:var(--grad);display:grid;place-items:center;font-size:15px;
+  color:#08121f;box-shadow:0 4px 18px rgba(90,170,255,.45)}
+.logo .tag{color:var(--muted);font-size:10.5px;letter-spacing:.24em;font-weight:600;margin-left:2px}
+.nav-links{display:flex;gap:30px;font-size:14px;color:var(--muted);letter-spacing:.04em}
+.nav-links a{color:inherit;text-decoration:none;transition:color .2s}
+.nav-links a:hover{color:var(--text)}
+
+/* ---------- 按钮 ---------- */
+.btn{display:inline-flex;align-items:center;gap:8px;padding:13px 27px;border-radius:999px;font-weight:700;font-size:15px;
+  text-decoration:none;border:1px solid transparent;cursor:pointer;transition:.25s;white-space:nowrap;letter-spacing:.01em}
+.btn-primary{background:var(--grad);color:#06121f;box-shadow:0 10px 30px rgba(90,170,255,.35)}
+.btn-primary:hover{transform:translateY(-2px);box-shadow:0 16px 40px rgba(90,170,255,.48)}
+.btn-ghost{background:var(--surface);color:var(--text);border-color:var(--border);backdrop-filter:blur(8px)}
+.btn-ghost:hover{border-color:rgba(255,255,255,.24);background:var(--surface2)}
+
+/* ---------- Hero ---------- */
+.hero{max-width:1200px;margin:0 auto;padding:150px 24px 90px;display:grid;grid-template-columns:1.05fr .95fr;gap:56px;align-items:center}
+.badge{display:inline-flex;align-items:center;gap:9px;padding:7px 16px;border-radius:999px;background:var(--surface);
+  border:1px solid var(--border);font-size:12px;letter-spacing:.16em;color:#bfe9ff;backdrop-filter:blur(8px);font-weight:600}
+.badge .dot{width:7px;height:7px;border-radius:50%;background:var(--a2);box-shadow:0 0 14px var(--a2);animation:pulse 2s infinite}
+@keyframes pulse{50%{opacity:.4}}
+h1{font-size:clamp(38px,5.4vw,66px);line-height:1.14;font-weight:900;letter-spacing:-.02em;margin:22px 0 12px}
+.grad-text{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.en-line{font-size:11.5px;letter-spacing:.3em;color:var(--muted);text-transform:uppercase;margin-bottom:18px;font-weight:600}
+.sub{color:var(--muted);font-size:17px;max-width:520px}
+.hero-actions{display:flex;gap:14px;margin:34px 0 30px;flex-wrap:wrap}
+.trust{display:flex;align-items:center;gap:14px;font-size:13.5px;color:var(--muted)}
+.avatars{display:flex}
+.avatars span{width:32px;height:32px;border-radius:50%;border:2px solid var(--bg);display:grid;place-items:center;
+  font-size:12px;font-weight:700;margin-left:-8px;background:linear-gradient(135deg,#31405c,#161c2a)}
+.avatars span:first-child{margin-left:0}
+.stars{color:#9adcff;letter-spacing:2px}
+
+/* ---------- 手机模型 ---------- */
+.phone-wrap{position:relative;display:flex;justify-content:center}
+.phone{width:280px;height:572px;border-radius:46px;padding:13px;position:relative;transform:rotate(2deg);
+  background:linear-gradient(180deg,#151a26,#090d16);border:1px solid rgba(255,255,255,.15);
+  box-shadow:0 44px 90px rgba(0,0,0,.62),0 0 0 8px rgba(255,255,255,.03),inset 0 1px 0 rgba(255,255,255,.09)}
+.phone-notch{position:absolute;top:13px;left:50%;transform:translateX(-50%);width:92px;height:23px;background:#000;border-radius:999px;z-index:2}
+.phone-screen{background:linear-gradient(180deg,#111722,#0a0e17);border-radius:34px;height:100%;overflow:hidden;
+  padding:58px 16px 16px;display:flex;flex-direction:column;gap:12px}
+.app-top{display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.app-logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:15px}
+.app-logo i{font-style:normal;width:26px;height:26px;border-radius:8px;background:var(--grad);display:grid;place-items:center;
+  font-size:13px;color:#06121f}
+.app-avatar{width:28px;height:28px;border-radius:50%;background:linear-gradient(135deg,#5aa9ff,#6b7cff);display:grid;place-items:center;
+  font-size:12px;font-weight:700;color:#06121f}
+.ring-panel{display:flex;align-items:center;gap:16px;background:var(--surface);border:1px solid var(--border);border-radius:18px;padding:14px}
+.ring-box{position:relative;width:96px;height:96px;flex:none}
+.ring{width:96px;height:96px;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:8}
+.ring-bg{stroke:rgba(255,255,255,.08)}
+.ring-fg{stroke:url(#rg);stroke-linecap:round;stroke-dasharray:326.7;stroke-dashoffset:326.7;filter:drop-shadow(0 0 6px rgba(120,190,255,.6))}
+.ring-center{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.ring-center b{font-size:24px;font-weight:900;font-variant-numeric:tabular-nums}
+.ring-center small{font-size:10px;color:var(--muted)}
+.ring-info b{font-size:15px;display:block}
+.ring-info span{font-size:12px;color:var(--muted)}
+.streak-chip{align-self:flex-start;display:inline-flex;align-items:center;gap:8px;padding:7px 14px;border-radius:999px;
+  background:linear-gradient(120deg,rgba(167,230,255,.16),rgba(90,169,255,.14));border:1px solid rgba(140,200,255,.35);font-size:13px}
+.task{display:flex;align-items:center;gap:12px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:11px 14px;font-size:13px}
+.task .t-ic{width:22px;height:22px;border-radius:50%;border:1.5px solid rgba(255,255,255,.25);flex:none;display:grid;place-items:center;font-size:11px}
+.task.done .t-ic{background:var(--grad);border-color:transparent;color:#06121f}
+.task.done .t-tx{color:var(--muted);text-decoration:line-through}
+.task .t-time{margin-left:auto;color:var(--muted);font-size:11.5px}
+.mini-bars{display:flex;align-items:flex-end;gap:8px;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:12px 14px;height:66px}
+.mini-bars i{flex:1;border-radius:4px 4px 2px 2px;background:rgba(255,255,255,.14)}
+.mini-bars i.hot{background:var(--grad);box-shadow:0 0 12px rgba(110,180,255,.55)}
+.fc{position:absolute;display:flex;gap:11px;align-items:center;padding:12px 16px;border-radius:16px;font-size:13px;
+  background:rgba(16,22,34,.88);backdrop-filter:blur(12px);border:1px solid var(--border);box-shadow:0 20px 50px rgba(0,0,0,.55);
+  animation:float 6s ease-in-out infinite}
+.fc .ic{width:36px;height:36px;border-radius:11px;display:grid;place-items:center;font-size:17px;flex:none}
+.fc1{top:64px;left:-36px}
+.fc1 .ic{background:linear-gradient(135deg,rgba(167,230,255,.22),rgba(90,169,255,.18))}
+.fc2{bottom:96px;right:-40px;animation-delay:-3s}
+.fc2 .ic{background:linear-gradient(135deg,rgba(107,124,255,.25),rgba(122,235,255,.18))}
+.fc b{display:block;font-size:14px}
+.fc span{color:var(--muted);font-size:11.5px}
+@keyframes float{50%{transform:translateY(-11px)}}
+
+/* ---------- 数据条 ---------- */
+.stats{max-width:1200px;margin:0 auto;padding:10px 24px}
+.stat-band{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:var(--radius);overflow:hidden;backdrop-filter:blur(10px)}
+.stat{padding:36px 24px;background:rgba(9,13,21,.88);text-align:center}
+.stat b{font-size:clamp(26px,3.2vw,36px);font-weight:900;font-variant-numeric:tabular-nums;display:block}
+.stat b em{font-style:normal;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent}
+.stat span{color:var(--muted);font-size:12.5px;letter-spacing:.04em}
+
+/* ---------- 通用区块 ---------- */
+.section{max-width:1200px;margin:0 auto;padding:110px 24px}
+.sec-head{text-align:center;max-width:640px;margin:0 auto 62px}
+.kicker{font-size:12px;font-weight:700;letter-spacing:.22em;background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;text-transform:uppercase}
+.sec-head h2{font-size:clamp(28px,3.6vw,42px);font-weight:900;margin:14px 0 12px;letter-spacing:-.01em}
+.sec-head p{color:var(--muted)}
+
+/* ---------- 功能卡片 ---------- */
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:20px}
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:32px 26px;
+  backdrop-filter:blur(10px);transition:.35s;position:relative;overflow:hidden}
+.card::after{content:"";position:absolute;inset:0;opacity:0;transition:.45s;
+  background:radial-gradient(420px 210px at var(--mx,50%) 0%,rgba(120,190,255,.12),transparent 62%)}
+.card:hover{transform:translateY(-6px);border-color:rgba(120,190,255,.42);box-shadow:0 26px 60px rgba(0,0,0,.5)}
+.card:hover::after{opacity:1}
+.icon{width:48px;height:48px;border-radius:14px;display:grid;place-items:center;margin-bottom:20px;color:#a7e6ff;
+  background:linear-gradient(135deg,rgba(90,169,255,.18),rgba(107,124,255,.12));border:1px solid rgba(120,190,255,.3)}
+.icon svg{width:23px;height:23px}
+.card h3{font-size:18px;margin-bottom:4px}
+.card .en{display:block;font-size:10.5px;letter-spacing:.22em;color:#7fb6e6;margin-bottom:10px;font-weight:600;text-transform:uppercase}
+.card p{color:var(--muted);font-size:14.5px}
+
+/* ---------- 展示区 ---------- */
+.showcase{display:grid;grid-template-columns:1fr 1fr;gap:64px;align-items:center}
+.show-txt h2{font-size:clamp(28px,3.6vw,42px);font-weight:900;margin:14px 0 16px;letter-spacing:-.01em}
+.show-txt>p{color:var(--muted);margin-bottom:28px}
+.points{list-style:none;display:grid;gap:14px}
+.points li{display:flex;gap:12px;align-items:center;font-size:15px}
+.points li i{font-style:normal;width:26px;height:26px;border-radius:9px;background:var(--grad);display:grid;place-items:center;
+  font-size:13px;color:#06121f;flex:none;box-shadow:0 4px 14px rgba(90,170,255,.4)}
+.cal-panel{background:var(--surface);border:1px solid var(--border);border-radius:26px;padding:34px;backdrop-filter:blur(10px);
+  box-shadow:0 30px 80px rgba(0,0,0,.45)}
+.cal-head{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:20px}
+.cal-head b{font-size:18px}
+.cal-head span{color:var(--muted);font-size:13px}
+.cal{display:grid;grid-template-columns:repeat(7,1fr);gap:9px}
+.cal i{aspect-ratio:1;border-radius:10px;background:rgba(255,255,255,.05);display:grid;place-items:center;
+  font-style:normal;font-size:13px;color:var(--muted)}
+.cal i.wd{background:none;font-size:11px}
+.cal i.done{background:var(--grad);color:#06121f;font-weight:700;box-shadow:0 5px 16px rgba(90,170,255,.4)}
+.cal i.today{outline:2px solid #9ee6ff;outline-offset:2px}
+.cal-minis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--border);border:1px solid var(--border);
+  border-radius:16px;overflow:hidden;margin-top:24px}
+.cal-minis div{background:rgba(9,13,21,.9);padding:16px 10px;text-align:center}
+.cal-minis b{font-size:19px;font-weight:900}
+.cal-minis span{display:block;color:var(--muted);font-size:11.5px}
+
+/* ---------- 用户声音 ---------- */
+.voice{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);padding:30px 28px;backdrop-filter:blur(10px);transition:.3s}
+.voice:hover{transform:translateY(-5px);border-color:rgba(255,255,255,.2)}
+.voice .stars{font-size:14px;letter-spacing:3px}
+.voice p{color:#d7e2f2;margin:16px 0 24px;font-size:15px}
+.who{display:flex;align-items:center;gap:12px}
+.who .av{width:42px;height:42px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:15px;flex:none;color:#06121f}
+.who b{display:block;font-size:14.5px}
+.who span{color:var(--muted);font-size:12.5px}
+
+/* ---------- CTA ---------- */
+.cta-wrap{max-width:1200px;margin:0 auto;padding:0 24px 110px}
+.cta-inner{position:relative;overflow:hidden;border-radius:30px;padding:84px 40px;text-align:center;border:1px solid var(--border);
+  background:linear-gradient(160deg,rgba(90,169,255,.18),rgba(107,124,255,.10) 55%,rgba(9,13,21,.55));backdrop-filter:blur(10px)}
+.cta-inner::before{content:"";position:absolute;top:-150px;left:50%;transform:translateX(-50%);width:580px;height:290px;
+  background:radial-gradient(closest-side,rgba(110,180,255,.42),transparent);filter:blur(24px)}
+.cta-inner h2{font-size:clamp(28px,4vw,44px);font-weight:900;margin:16px 0 14px;position:relative}
+.cta-inner p{color:var(--muted);margin-bottom:36px;position:relative}
+.store-btns{display:flex;gap:14px;justify-content:center;flex-wrap:wrap;position:relative}
+.store{display:inline-flex;align-items:center;gap:12px;background:#0b111c;border:1px solid var(--border);border-radius:16px;
+  padding:11px 22px;color:var(--text);text-decoration:none;transition:.25s}
+.store:hover{transform:translateY(-3px);border-color:rgba(255,255,255,.28)}
+.store svg{width:26px;height:26px;flex:none}
+.store small{display:block;color:var(--muted);font-size:11px;line-height:1.3;letter-spacing:.06em}
+.store b{font-size:15px}
+.cta-note{margin-top:26px;font-size:12.5px;color:var(--muted);position:relative}
+
+/* ---------- 页脚 ---------- */
+footer{border-top:1px solid var(--border);background:rgba(8,12,19,.6)}
+.foot{max-width:1200px;margin:0 auto;padding:64px 24px 34px;display:grid;grid-template-columns:1.5fr 1fr 1fr;gap:40px}
+.foot-desc{color:var(--muted);font-size:13.5px;margin-top:16px;max-width:300px}
+.foot h4{font-size:12px;margin-bottom:16px;letter-spacing:.18em;color:var(--muted);text-transform:uppercase}
+.foot a{display:block;color:var(--muted);text-decoration:none;font-size:13.5px;margin-bottom:11px;transition:color .2s}
+.foot a:hover{color:var(--text)}
+.credit{margin-top:18px;font-size:12.5px;color:var(--muted);letter-spacing:.04em}
+.credit b{background:var(--grad);-webkit-background-clip:text;background-clip:text;color:transparent;font-weight:800;letter-spacing:.06em}
+.foot-note{max-width:1200px;margin:0 auto;padding:22px 24px 30px;border-top:1px solid var(--border);display:flex;
+  justify-content:space-between;color:var(--muted);font-size:12.5px;flex-wrap:wrap;gap:10px;letter-spacing:.03em}
+
+/* ---------- 动效 ---------- */
+.reveal{opacity:0;transform:translateY(26px);transition:opacity .8s ease,transform .8s ease}
+.reveal.in{opacity:1;transform:none}
+.grid .card:nth-child(2),.grid .voice:nth-child(2){transition-delay:.08s}
+.grid .card:nth-child(3),.grid .voice:nth-child(3){transition-delay:.16s}
+.grid .card:nth-child(5){transition-delay:.08s}
+.grid .card:nth-child(6){transition-delay:.16s}
+
+/* ---------- 响应式 ---------- */
+@media (max-width:960px){
+  .hero{grid-template-columns:1fr;padding-top:130px;text-align:center}
+  .sub{margin:0 auto}
+  .hero-actions,.trust{justify-content:center}
+  .phone-wrap{margin-top:30px}
+  .fc1{left:4px;top:40px}
+  .fc2{right:4px}
+  .showcase{grid-template-columns:1fr;gap:48px}
+  .stat-band{grid-template-columns:repeat(2,1fr)}
+  .grid{grid-template-columns:1fr}
+  .nav-links{display:none}
+}
+@media (max-width:640px){
+  .section{padding:80px 20px}
+  .foot{grid-template-columns:1fr;gap:30px}
+  .fc{display:none}
+  .cta-inner{padding:60px 22px}
+}
+@media (prefers-reduced-motion:reduce){
+  .reveal{transition:none;opacity:1;transform:none}
+  .fc{animation:none}
+}
+</style>
+</head>
+<body>
+
+<nav class="nav" id="nav">
+  <div class="logo"><span class="bolt">✦</span>Wish<span class="tag">DISCIPLINE</span></div>
+  <div class="nav-links">
+    <a href="#features">Features</a>
+    <a href="#showcase">Insights</a>
+    <a href="#voices">Stories</a>
+    <a href="#download">Download</a>
+  </div>
+  <a class="btn btn-primary" href="#download" style="padding:10px 22px;font-size:14px">Get the App</a>
+</nav>
+
+<header class="hero">
+  <div>
+    <div class="badge reveal"><span class="dot"></span>DISCIPLINE OS · 2026 EDITION</div>
+    <h1 class="reveal" style="transition-delay:.06s">把自律，<br>锻造成<span class="grad-text">本能</span></h1>
+    <p class="en-line reveal" style="transition-delay:.09s">Discipline · Engineered into habit</p>
+    <p class="sub reveal" style="transition-delay:.12s">Wish 是一套完整的自律系统：AI 训练计划、习惯打卡、数据看板与实时私教，帮你把每一次「想放弃」，变成下一次「已完成」。</p>
+    <div class="hero-actions reveal" style="transition-delay:.18s">
+      <a class="btn btn-primary" href="#download">Download Free</a>
+      <a class="btn btn-ghost" href="#features">Explore Features ↓</a>
+    </div>
+    <div class="trust reveal" style="transition-delay:.24s">
+      <div class="avatars"><span>陈</span><span>李</span><span>王</span><span>Z</span></div>
+      <span><b class="stars">★★★★★</b> 4.9 · 已有 120 万自律者加入</span>
+    </div>
+  </div>
+
+  <div class="phone-wrap reveal" style="transition-delay:.2s">
+    <div class="phone">
+      <div class="phone-notch"></div>
+      <div class="phone-screen">
+        <div class="app-top">
+          <span class="app-logo"><i>✦</i>Wish</span>
+          <span class="app-avatar">W</span>
+        </div>
+        <div class="ring-panel">
+          <div class="ring-box">
+            <svg class="ring" viewBox="0 0 120 120">
+              <defs>
+                <linearGradient id="rg" x1="0" y1="0" x2="1" y2="1">
+                  <stop offset="0" stop-color="#a7e6ff"/><stop offset=".5" stop-color="#5aa9ff"/><stop offset="1" stop-color="#6b7cff"/>
+                </linearGradient>
+              </defs>
+              <circle class="ring-bg" cx="60" cy="60" r="52"/>
+              <circle class="ring-fg" cx="60" cy="60" r="52" data-ring="87"/>
+            </svg>
+            <div class="ring-center"><b data-count="87">0</b><small>今日完成</small></div>
+          </div>
+          <div class="ring-info">
+            <b>目标进行中</b>
+            <span>训练 60 min<br>已用 52 min</span>
+          </div>
+        </div>
+        <span class="streak-chip">🔥 连续自律 <b>21</b> 天</span>
+        <div class="task done"><span class="t-ic">✓</span><span class="t-tx">晨间拉伸 · 8 分钟</span><span class="t-time">08:00</span></div>
+        <div class="task done"><span class="t-ic">✓</span><span class="t-tx">力量训练 · 胸背</span><span class="t-time">60 min</span></div>
+        <div class="task"><span class="t-ic"></span><span class="t-tx">夜跑 5km</span><span class="t-time">20:30</span></div>
+        <div class="mini-bars">
+          <i style="height:38%"></i><i style="height:60%"></i><i style="height:44%"></i><i style="height:74%"></i>
+          <i style="height:56%"></i><i style="height:88%" class="hot"></i><i style="height:70%"></i>
+        </div>
+      </div>
+    </div>
+    <div class="fc fc1"><span class="ic">🔥</span><span><b>连续打卡 21 天</b><span>超过 98% 的用户</span></span></div>
+    <div class="fc fc2"><span class="ic">🏆</span><span><b>本周训练 320 分钟</b><span>比上周 +18%</span></span></div>
+  </div>
+</header>
+
+<section class="stats">
+  <div class="stat-band reveal">
+    <div class="stat"><b><em data-count="120">0</em>万+</b><span>Members · 注册用户</span></div>
+    <div class="stat"><b><em data-count="1.2" data-decimals="1">0</em>亿+</b><span>Check-ins · 累计打卡</span></div>
+    <div class="stat"><b><em data-count="92">0</em>%</b><span>Success Rate · 目标完成率</span></div>
+    <div class="stat"><b><em data-count="4.9" data-decimals="1">0</em>★</b><span>App Rating · 应用评分</span></div>
+  </div>
+</section>
+
+<section class="section" id="features">
+  <div class="sec-head reveal">
+    <div class="kicker">Features</div>
+    <h2>一个应用，管理你的<span class="grad-text">整个自律系统</span></h2>
+    <p>训练、习惯、数据、教练 —— Wish 把自律这件事拆解成六件小事，件件都有人盯。</p>
+  </div>
+  <div class="grid">
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M6.5 6.5v11M17.5 6.5v11M3 9v6M21 9v6M6.5 12h11"/></svg></div>
+      <h3>智能训练计划</h3>
+      <span class="en">AI Training Plan</span>
+      <p>AI 根据你的目标、时间和器械生成每周计划，强度随状态动态调整，练什么不再靠猜。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2s5 4.5 5 9a5 5 0 0 1-10 0c0-2 1-3.5 2-5 .5 1.5 1.5 2 3 2C10 6 11 4 12 2z"/></svg></div>
+      <h3>习惯打卡</h3>
+      <span class="en">Habit Streaks</span>
+      <p>早起、饮水、拉伸、阅读 —— 微习惯持续积累，连续天数一目了然，断了还有补救卡。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><path d="M4 20v-6M9.5 20V10M15 20V7M20.5 20V4M2 20h21"/></svg></div>
+      <h3>数据看板</h3>
+      <span class="en">Data Dashboard</span>
+      <p>训练量、心率、体态趋势一张图看懂，手环体重秤数据自动同步，进步肉眼可见。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 15l.9 2.6 2.6.9-2.6.9L19 22l-.9-2.6-2.6-.9 2.6-.9z"/></svg></div>
+      <h3>AI 私教</h3>
+      <span class="en">AI Coach</span>
+      <p>视频动作识别实时纠错：深蹲膝盖、卧推轨迹、跑步姿态，把受伤风险挡在门外。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M8 4h8v4a4 4 0 0 1-8 0zM8 5H4v2a4 4 0 0 0 4 4M16 5h4v2a4 4 0 0 1-4 4M12 12v3M9 19h6M10 15h4v4h-4z"/></svg></div>
+      <h3>成就与排行</h3>
+      <span class="en">Achievements</span>
+      <p>勋章、段位、好友挑战赛 —— 把自律变成一场你舍不得下线的游戏。</p>
+    </div>
+    <div class="card reveal">
+      <div class="icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><rect x="2" y="4" width="15" height="12" rx="2"/><path d="M6 20h8M22 9v8a2 2 0 0 1-2 2"/><path d="M13.5 8h4"/></svg></div>
+      <h3>多端同步</h3>
+      <span class="en">Sync Everywhere</span>
+      <p>手机、手表、网页实时同步，出门旅行、出差路上，自律不断档。</p>
+    </div>
+  </div>
+</section>
+
+<section class="section showcase" id="showcase">
+  <div class="show-txt reveal">
+    <div class="kicker">Your Progress</div>
+    <h2>你的每一天，<span class="grad-text">都看得见</span></h2>
+    <p>连续打卡、训练曲线、体态变化 —— 数据不会说谎。Wish 把你的努力画成一条向上的线。</p>
+    <ul class="points">
+      <li><i>✓</i>打卡日历与连续天数，断了也有补救机制</li>
+      <li><i>✓</i>训练分钟与强度趋势，按周自动生成报告</li>
+      <li><i>✓</i>体重、围度、体脂长期记录与曲线</li>
+      <li><i>✓</i>勋章墙与好友排行，进步看得到、比得了</li>
+    </ul>
+  </div>
+  <div class="cal-panel reveal" style="transition-delay:.12s">
+    <div class="cal-head"><b>11 月 · 打卡日历</b><span>本月完成 96%</span></div>
+    <div class="cal">
+      <i class="wd">一</i><i class="wd">二</i><i class="wd">三</i><i class="wd">四</i><i class="wd">五</i><i class="wd">六</i><i class="wd">日</i>
+      <i></i><i></i><i></i><i></i><i></i><i class="done">1</i><i class="done">2</i>
+      <i class="done">3</i><i class="done">4</i><i class="done">5</i><i class="done">6</i><i class="done">7</i><i class="done">8</i><i class="done">9</i>
+      <i class="done">10</i><i class="done">11</i><i class="done">12</i><i class="done">13</i><i class="done">14</i><i class="done">15</i><i class="done">16</i>
+      <i class="done">17</i><i class="done">18</i><i class="done">19</i><i class="done">20</i><i class="done">21</i><i class="done">22</i><i class="done">23</i>
+      <i class="done">24</i><i class="done">25</i><i class="done">26</i><i class="done">27</i><i class="done">28</i><i class="today done">29</i><i>30</i>
+    </div>
+    <div class="cal-minis">
+      <div><b>21</b><span>连续天数</span></div>
+      <div><b>96%</b><span>本月完成率</span></div>
+      <div><b>47</b><span>累计勋章</span></div>
+    </div>
+  </div>
+</section>
+
+<section class="section" id="voices">
+  <div class="sec-head reveal">
+    <div class="kicker">Voices</div>
+    <h2>自律者的<span class="grad-text">真实声音</span></h2>
+    <p>一百二十万人已经在 Wish 里，把「坚持」变成了日常。</p>
+  </div>
+  <div class="grid">
+    <div class="voice reveal">
+      <div class="stars">★★★★★</div>
+      <p>以前办卡一年去三次，现在每天 20 分钟也雷打不动。21 天真的会变成习惯。</p>
+      <div class="who"><span class="av" style="background:linear-gradient(135deg,#a7e6ff,#5aa9ff)">陈</span><span><b>陈晓</b><span>产品经理 · 连续打卡 214 天</span></span></div>
+    </div>
+    <div class="voice reveal">
+      <div class="stars">★★★★★</div>
+      <p>AI 私教纠正了我深蹲的姿势，膝盖不痛了，终于敢上重量了。</p>
+      <div class="who"><span class="av" style="background:linear-gradient(135deg,#5aa9ff,#6b7cff)">李</span><span><b>李拓</b><span>健身两年 · 深蹲 PR 140kg</span></span></div>
+    </div>
+    <div class="voice reveal">
+      <div class="stars">★★★★★</div>
+      <p>勋章和好友排行让我这种卷王上头，自律第一次像玩游戏一样上头。</p>
+      <div class="who"><span class="av" style="background:linear-gradient(135deg,#9be0ff,#4f9bff)">王</span><span><b>王雨</b><span>大学生 · 黄金段位</span></span></div>
+    </div>
+  </div>
+</section>
+
+<section class="cta-wrap" id="download">
+  <div class="cta-inner reveal">
+    <div class="kicker">Start Today</div>
+    <h2>现在开始，把自律<span class="grad-text">锻造成本能</span></h2>
+    <p>7 天免费试用，全功能开放，无需信用卡。<br><span style="font-size:12.5px;letter-spacing:.14em;text-transform:uppercase">Start your 7-day free trial · No card required</span></p>
+    <div class="store-btns">
+      <a class="store" href="#download">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M17.05 12.54c-.03-2.53 2.06-3.74 2.16-3.8-1.18-1.72-3.01-1.96-3.66-1.99-1.56-.16-3.04.92-3.83.92-.79 0-2-.9-3.29-.87-1.69.02-3.25.98-4.12 2.5-1.76 3.05-.45 7.57 1.26 10.05.84 1.21 1.84 2.57 3.15 2.52 1.26-.05 1.74-.82 3.27-.82s1.96.82 3.3.79c1.36-.02 2.23-1.24 3.06-2.45.96-1.41 1.36-2.78 1.38-2.85-.03-.01-2.64-1.01-2.68-4.02zM14.55 3.63c.7-.85 1.17-2.03 1.04-3.21-1.01.04-2.23.67-2.95 1.52-.65.75-1.22 1.95-1.06 3.1 1.12.09 2.27-.57 2.97-1.41z"/></svg>
+        <span><small>Download on the</small><b>App Store</b></span>
+      </a>
+      <a class="store" href="#download">
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M3.6 1.8c-.3-.18-.67-.13-.92.1-.2.2-.28.46-.28.7v18.8c0 .24.08.5.28.7.2.18.44.24.68.18.14-.04.28-.12.42-.24l10.9-9.4c.24-.2.24-.58 0-.78L3.78 2.04a1.1 1.1 0 0 0-.18-.24zM16.7 12.94a.74.74 0 0 1 0 1.06l-2.9 2.5 4.6 4.2c.14.12.28.2.42.24.24.06.48 0 .68-.18.2-.2.28-.46.28-.7V3.9c0-.24-.08-.5-.28-.7-.2-.18-.44-.24-.68-.18a1.1 1.1 0 0 0-.42.24l-4.6 4.2 2.9 2.48z"/></svg>
+        <span><small>GET IT ON</small><b>Google Play</b></span>
+      </a>
+    </div>
+    <div class="cta-note">Supports iOS 17+ / Android 12+ / Watch &amp; Web</div>
+  </div>
+</section>
+
+<footer>
+  <div class="foot">
+    <div>
+      <div class="logo"><span class="bolt">✦</span>Wish<span class="tag">DISCIPLINE</span></div>
+      <p class="foot-desc">把自律锻造成本能。训练、打卡、数据与 AI 私教，一站式自律健身软件。</p>
+      <p class="credit">Designed &amp; built by <b>Wish</b></p>
+    </div>
+    <div>
+      <h4>Product</h4>
+      <a href="#features">功能介绍</a>
+      <a href="#download">下载 App</a>
+      <a href="#">更新日志</a>
+      <a href="#">定价方案</a>
+    </div>
+    <div>
+      <h4>Support</h4>
+      <a href="#">帮助中心</a>
+      <a href="#">联系我们</a>
+      <a href="#">隐私政策</a>
+      <a href="#">服务条款</a>
+    </div>
+  </div>
+  <div class="foot-note">
+    <span>© <span id="year">2026</span> Wish · Forge your discipline</span>
+    <span>Designed by Wish</span>
+  </div>
+</footer>
+
+<script>
+// 滚动显现
+const io = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}), { threshold: .15 });
+document.querySelectorAll('.reveal').forEach(el => io.observe(el));
+
+// 数字滚动
+const ease = t => 1 - Math.pow(1 - t, 3);
+function count(el) {
+  const target = parseFloat(el.dataset.count);
+  const dec = parseInt(el.dataset.decimals || 0);
+  const dur = 1400, t0 = performance.now();
+  const step = now => {
+    const p = Math.min((now - t0) / dur, 1);
+    el.textContent = (target * ease(p)).toFixed(dec);
+    if (p < 1) requestAnimationFrame(step);
+  };
+  requestAnimationFrame(step);
+}
+const co = new IntersectionObserver(es => es.forEach(e => {
+  if (e.isIntersecting) { e.target.querySelectorAll('[data-count]').forEach(count); co.unobserve(e.target); }
+}), { threshold: .4 });
+document.querySelectorAll('.stat-band').forEach(el => co.observe(el));
+
+// 圆环进度
+const ring = document.querySelector('.ring-fg');
+if (ring) {
+  const C = 2 * Math.PI * 52;
+  const pct = parseFloat(ring.dataset.ring) / 100;
+  const ro = new IntersectionObserver(es => es.forEach(e => {
+    if (e.isIntersecting) {
+      const t0 = performance.now();
+      const step = now => {
+        const p = Math.min((now - t0) / 1400, 1);
+        ring.style.strokeDashoffset = C * (1 - pct * ease(p));
+        if (p < 1) requestAnimationFrame(step);
+      };
+      requestAnimationFrame(step);
+      ro.disconnect();
+    }
+  }), { threshold: .5 });
+  ro.observe(ring);
+}
+
+// 导航背景
+const nav = document.getElementById('nav');
+addEventListener('scroll', () => nav.classList.toggle('scrolled', scrollY > 30), { passive: true });
+
+// 卡片光斑跟随
+document.querySelectorAll('.card').forEach(c => c.addEventListener('pointermove', e => {
+  const r = c.getBoundingClientRect();
+  c.style.setProperty('--mx', ((e.clientX - r.left) / r.width * 100) + '%');
+}));
+
+document.getElementById('year').textContent = new Date().getFullYear();
+</script>
+</body>
+</html>
